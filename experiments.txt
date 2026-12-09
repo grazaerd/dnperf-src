@@ -1,0 +1,96 @@
+uint64_t* rcxdt = 0ull;
+uint64_t volatile rdxdt = 0ull;
+std::unique_ptr<PLH::x64Detour> hotspotdtr1;
+uint64_t hotspotdtrcb = 0ull;
+uint8_t volatile testr = 0u;
+uint64_t volatile al = 0u;
+__attribute((naked))
+void hkstart() {
+    asm volatile(
+        // "xchg %%rcx, %[rcx] \n\t" 48 8B 05 ?? ?? ?? ?? 48 83 78
+        "xchg %%rdx, %[rdx] \n\t"
+        "movb $01, %[rdxr] \n\t"
+        "jmp *%[jmpcb] \n\t"
+    ::
+    [rdx] "m" (rdxdt),
+    [rdxr] "m" (testr),
+    [jmpcb] "m" (hotspotdtrcb)
+    : "memory"
+    );
+}
+__attribute((naked))
+void hkstart2() {
+    asm volatile(
+        "xchg %%rbp, %[rdx] \n\t"
+        "movq $01, %[rdxr] \n\t"
+        "rep nop \n\t"
+        "jmp *%[jmpcb] \n\t"
+    ::
+    [rdx] "m" (rdxdt),
+    [rdxr] "m" (al),
+    [jmpcb] "m" (hotspotdtrcb)
+    : "memory"
+    );
+}
+void __fastcall sub_140BF8550(__int64 a1, __int64 a2);
+using maincall_pfn = void(__fastcall*)(uint64_t);
+maincall_pfn mc_pfn = nullptr;
+const wchar_t* test = L"L:\\DragonNest";
+
+void faster2() {
+    // void* detourstart = nullptr;
+    // const char* detourstartbyte = "48 8b 0d ?? ?? ?? ?? e8 ?? ?? ?? ?? 48 8b 05 ?? ?? ?? ?? 80 b8 ?? ?? ?? ?? ?? 74 ?? 48 8b 05"
+    // mem::PatternScan(detourstartbyte, detourstart);
+    // if (detourstart != nullptr) {
+    //     mem::Patch(detourstart, mem::nop_rep_12, sizeof(mem::nop_rep_12));
+    //     hotspotdtr1 = std::make_unique<PLH::x64Detour>(std::bit_cast<uint64_t>(detourstart), std::bit_cast<uint64_t>(&hkstart), &hotspotdtrcb);
+    //     hotspotdtr1->hook();
+    //     void* maincall = nullptr;
+    //     const char* maincallbyte = "40 55 56 57 41 54 41 55 41 56 41 57 48 8d ac 24 ?? ?? ?? ?? 48 81 ec ?? ?? ?? ?? 48 c7 44 24 ?? ?? ?? ?? ?? 48 89 9c 24 ?? ?? ?? ?? 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 85 ?? ?? ?? ?? 48 8b f2 4c 8b e9"
+    //     mem::PatternScan(maincallbyte, maincall);
+    //     void* prcx = nullptr;
+    //     const char* rcxbyte = "48 8B 05 ?? ?? ?? ?? 48 83 78"
+    //     mem::PatternScan(rcxbyte, prcx);
+    //     rcxdt = std::bit_cast<uint64_t*>(mem::moduleBase + mem::FindRVA(mem::moduleBase, prcx, 3, 7));
+
+    //     if (prcx != nullptr) {
+    //         if (maincall != nullptr) {
+    //             mc_pfn = std::bit_cast<maincall_pfn>(maincall);
+
+    //            	std::thread([] {
+    //                 while (true) {
+    //                     if (testr != 0ull) {
+    //                         break;
+    //                     }
+    //                 }
+    //                	mc_pfn(*rcxdt, test);
+    //            	}).detach();
+    //         }
+    //     }
+    // }
+    // void* test1 = nullptr;
+    // const char* test1byte = "48 8b cd e8 ?? ?? ?? ?? 84 c0 75 ?? 45 33 c9"
+    // mem::PatternScan(test1byte, test1);
+    // if (test1 != nullptr) {
+    //     mem::Patch(test1, mem::nop_rep_8, sizeof(mem::nop_rep_8));
+    //     hotspotdtr1 = std::make_unique<PLH::x64Detour>(std::bit_cast<uint64_t>(test1), std::bit_cast<uint64_t>(&hkstart2), &hotspotdtrcb);
+    //     hotspotdtr1->hook();
+    //         void* maincall = nullptr;
+    //         const char* maincallbyte = "48 8b c4 55 48 8d a8 ?? ?? ?? ?? 48 81 ec ?? ?? ?? ?? 48 c7 44 24 ?? ?? ?? ?? ?? 48 89 58 ?? 48 89 70 ?? 48 89 78 ?? 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 85 ?? ?? ?? ?? 48 8b d9"
+    //         mem::PatternScan(maincallbyte, maincall);
+    //         if (maincall != nullptr) {
+    //             mc_pfn = std::bit_cast<maincall_pfn>(maincall);
+
+    //            	std::thread([] {
+    //                 while (true) {
+    //                     if (al != 0ull) {
+    //                         break;
+    //                     }
+    //                 }
+    //                	mc_pfn(rdxdt);
+    //            	}).detach();
+    //         }
+    // }
+    // 48 8b cd e8 ?? ?? ?? ?? 84 c0 75 ?? 45 33 c9 // nop 8
+    // 48 8b c4 55 48 8d a8 ?? ?? ?? ?? 48 81 ec ?? ?? ?? ?? 48 c7 44 24 ?? ?? ?? ?? ?? 48 89 58 ?? 48 89 70 ?? 48 89 78 ?? 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 85 ?? ?? ?? ?? 48 8b d9 func call
+}

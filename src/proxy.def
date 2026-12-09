@@ -1,0 +1,3 @@
+EXPORTS
+    NetWkstaGetInfo @1
+    NetApiBufferFree @2
